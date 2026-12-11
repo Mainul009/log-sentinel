@@ -1,12 +1,11 @@
 # Log Sentinel
 
-[![CI](https://github.com/Mainul009/log-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/Mainul009/log-sentinel/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 Log Sentinel reads SSH and web server logs and reports the attacks hidden in them: brute-force logins, password spraying, a guessed password that worked, directory scanning and known attack tools. Every finding is mapped to a [MITRE ATT&CK](https://attack.mitre.org/) technique.
 
-It runs as a command-line tool, as an HTTP API (FastAPI) and as a Docker container, and it can fail a CI pipeline when it finds something serious.
+It runs as a command-line tool, as an HTTP API (FastAPI) and as a Docker container, and it can return a failing exit code when it finds something serious.
 
 ![Sample HTML report](docs/report.png)
 
@@ -44,7 +43,7 @@ logsentinel FILE [FILE ...] [-f markdown|json|html] [-o OUTPUT] [--year YEAR]
 
 - Formats are detected line by line, so an `auth.log` and an `access.log` can be passed together.
 - Syslog lines carry no year; `--year` sets it (default: this year).
-- `--fail-on high` exits with code 1 when a high-severity finding appears, so the tool can gate a CI job or a cron alert.
+- `--fail-on high` exits with code 1 when a high-severity finding appears, so a script or cron job can act on it.
 
 ```bash
 logsentinel /var/log/auth.log -f html -o report.html
@@ -80,22 +79,6 @@ docker run -p 8000:8000 logsentinel
 
 The image runs as an unprivileged user and has a health check on `/health`.
 
-## Deploying to Azure Container Apps
-
-With the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) installed and signed in:
-
-```bash
-az containerapp up \
-  --name logsentinel \
-  --resource-group logsentinel-rg \
-  --location uksouth \
-  --source . \
-  --ingress external \
-  --target-port 8000
-```
-
-This builds the image from the Dockerfile in Azure, creates the resource group and Container Apps environment if they do not exist, and prints the public URL. Delete everything afterwards with `az group delete --name logsentinel-rg`.
-
 ## How it works
 
 ```
@@ -109,14 +92,12 @@ log files ──► parsers.py ──► Event objects ──► detectors.py �
 - **report.py** turns findings into a summary and one of three formats.
 - **cli.py** and **api.py** are thin layers over the same functions, and the core package has no third-party dependencies.
 
-## Tests and CI
+## Tests
 
 ```bash
 pytest -q        # 20 tests: parsers, every rule, CLI exit codes, API errors
-ruff check .
+ruff check .     # lint
 ```
-
-GitHub Actions runs the linter and tests on Python 3.10 and 3.12, writes the sample report into the job summary, then builds the Docker image and calls the running API.
 
 ## Limitations
 
