@@ -114,3 +114,7 @@ ruff check .     # lint
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Author
+
+Built by [Mainul Islam Tasin](https://mainulislam.dev/). Read the [Log Sentinel case study](https://mainulislam.dev/log-sentinel.html).
